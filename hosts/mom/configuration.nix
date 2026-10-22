@@ -4,6 +4,7 @@
   imports =
     [
       ./hardware-configuration.nix
+      ./scanner.nix
       inputs.dms.nixosModules.dank-material-shell
     ];
 
@@ -36,6 +37,10 @@
 
   services = {
     displayManager = {
+      autoLogin = {
+        enable = true;
+        user = "gail";
+      };
       dms-greeter = {
         enable = true;
         compositor.name = "niri";
@@ -73,12 +78,8 @@
     "doppler" = {
       isNormalUser = true;
       description = "doppler";
-      extraGroups = [ "networkmanager" "wheel" ];
+      extraGroups = [ "networkmanager" "wheel" "scanner" "lp" ];
       packages = with pkgs; [
-        helix
-        jujutsu
-        kitty
-        tmux
       ];
       shell = pkgs.zsh;
     };
@@ -92,6 +93,12 @@
   nixpkgs.config.allowUnfree = true;
 
   environment.systemPackages = with pkgs; [
+    
+    helix
+    jujutsu
+    kitty
+    nautilus
+    tmux
   ];
 
 
