@@ -2,11 +2,11 @@
 
 pkgs.appimageTools.wrapType2 rec {
   pname = "freecad";
-  version = "weekly-2026.11.25";
+  version = "weekly-2026.11.26";
 
   src = pkgs.fetchurl {
     url = "https://github.com/FreeCAD/FreeCAD/releases/download/${version}/FreeCAD_${version}-Linux-x86_64.AppImage";
-    hash = "sha256-UE6lCOkSxKAB0aKt+IuF+sEhgUWxkW8FE04LRwmG2Qs=";
+    hash = "sha256-40DdnRmu0rG49Y2/EuSc9HEDrIXmFqTQIGVov45KtcU=";
   };
 
   appimageContents = pkgs.appimageTools.extractType2 {
