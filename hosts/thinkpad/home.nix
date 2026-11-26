@@ -1,5 +1,10 @@
 { pkgs, config, ... }:
 {
+  nixpkgs.config = {
+    allowUnfree = true;
+    allowUnfreePredicate = (_: true);
+  };
+
   home = {
     username = "doppler";
     homeDirectory = "/home/doppler";
@@ -9,7 +14,7 @@
         recursive = true;
       };
     };
-    stateVersion = "24.05";
+    stateVersion = "26.05";
   };
 
   programs = {
@@ -19,8 +24,33 @@
     };
     firefox = {
       enable = true;
-      package = pkgs.firefox;
-      configPath = "${config.xdg.configHome}/mozilla/firefox";
+      # package = pkgs.firefox;
+      # configPath = "${config.xdg.configHome}/mozilla/firefox";
+      policies = {
+        PasswordManagerEnabled = false;
+        OfferToSaveLogins = false;
+        AutofillCreditCardEnabled = false;
+        AutofillAddressEnabled = false;
+        ExtensionSettings = {
+          # Bitwarden Password Manager
+          "{446900e4-71c2-419f-a6a7-df9c091e268b}" = {
+            install_url = "https://addons.mozilla.org/firefox/downloads/latest/bitwarden-password-manager/latest.xpi";
+            installation_mode = "force_installed";
+          };
+
+          # uBlock Origin
+          "uBlock0@raymondhill.net" = {
+            install_url = "https://addons.mozilla.org/firefox/downloads/latest/ublock-origin/latest.xpi";
+            installation_mode = "force_installed";
+          };
+        };
+      };
+    };
+    google-chrome = {
+      enable = true;
+      commandLineArgs = [
+        "--password-store=basic"
+      ];
     };
   };
 

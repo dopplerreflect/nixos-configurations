@@ -19,7 +19,7 @@
     ffmpegthumbnailer
     freecad
     gimp3
-    google-chrome
+    # google-chrome
     imv
     inkscape
     librsvg
