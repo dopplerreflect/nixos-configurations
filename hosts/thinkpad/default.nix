@@ -72,8 +72,7 @@
       enableWifi = false;
       whitelistedAgents = [ "firefox" ];
     };
-    # so niri does not enable it:
-    gnome.gnome-keyring.enable = lib.mkForce false;
+    gnome.gnome-keyring.enable = true;
     gvfs.enable = true;
     # home-assistant = {
     #   enable = true;
@@ -138,7 +137,7 @@
   ];
 
   security = {
-    # pam.services.greetd.enableGnomeKeyring = true;
+    pam.services.greetd.enableGnomeKeyring = true;
     polkit.enable = true;
     rtkit.enable = true;
   };

@@ -12,20 +12,17 @@
     authenticator
     bitwarden-desktop
     blender
-    # brave
     btop
     bun
     inputs.dgop.packages.${pkgs.stdenv.hostPlatform.system}.default
     ffmpegthumbnailer
     freecad
     gimp3
-    # google-chrome
     imv
     inkscape
     librsvg
     mpv
     nautilus
-    # nextcloud-client
     nixd
     nixfmt
     nodejs
