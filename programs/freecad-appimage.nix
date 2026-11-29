@@ -1,7 +1,7 @@
 { pkgs, lib, ... }:
 
 pkgs.appimageTools.wrapType2 rec {
-  pname = "freecad";
+  pname = "freecad-appimage";
   version = "weekly-2026.11.26";
 
   src = pkgs.fetchurl {
