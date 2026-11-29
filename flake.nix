@@ -30,11 +30,11 @@
     }@inputs:
     {
       formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt;
-      homeConfigurations.doppler = home-manager.lib.homeManagerConfiguration {
-        pkgs = nixpkgs.legacyPackages.x86_64-linux;
-        extraSpecialArgs = { inherit inputs; };
-        modules = [ ./hosts/thinkpad/home.nix inputs.dots.homeModules.default ];
-      };
+      # homeConfigurations.doppler = home-manager.lib.homeManagerConfiguration {
+      #   pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      #   extraSpecialArgs = { inherit inputs; };
+      #   modules = [ ./hosts/thinkpad/home.nix inputs.dots.homeModules.default ];
+      # };
       nixosConfigurations = {
         thinkpad = let
           system = "x86_64-linux";
@@ -53,22 +53,22 @@
             }
             ./hosts/common.nix
             ./hosts/thinkpad
-            # home-manager.nixosModules.home-manager
-            # {
-            #   home-manager = {
-            #     useGlobalPkgs = true;
-            #     useUserPackages = true;
-            #     extraSpecialArgs = {
-            #       # pkgs-unstable = nixpkgs-unstable.legacyPackages.${system};
-            #     };
-            #     users.doppler = {
-            #       imports = [
-            #         ./hosts/thinkpad/home.nix
-            #         inputs.dots.homeModules.default
-            #       ];
-            #     };
-            #   };
-            # }
+            home-manager.nixosModules.home-manager
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                extraSpecialArgs = {
+                  # pkgs-unstable = nixpkgs-unstable.legacyPackages.${system};
+                };
+                users.doppler = {
+                  imports = [
+                    ./hosts/thinkpad/home.nix
+                    inputs.dots.homeModules.default
+                  ];
+                };
+              };
+            }
           ];
         };
         # mom's laptop
