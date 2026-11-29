@@ -1,10 +1,5 @@
 { pkgs, config, ... }:
 {
-  nixpkgs.config = {
-    allowUnfree = true;
-    allowUnfreePredicate = (_: true);
-  };
-
   home = {
     username = "doppler";
     homeDirectory = "/home/doppler";
@@ -24,8 +19,6 @@
     };
     firefox = {
       enable = true;
-      # package = pkgs.firefox;
-      # configPath = "${config.xdg.configHome}/mozilla/firefox";
       policies = {
         PasswordManagerEnabled = false;
         OfferToSaveLogins = false;
