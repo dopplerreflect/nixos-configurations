@@ -18,6 +18,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dots.url = "github:gvolpe/dots";
+    # Only used by hosts/thinkpad/disk.nix, which is behind the useDisko
+    # switch in hosts/thinkpad/hardware-configuration.nix.
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -36,41 +42,43 @@
       #   modules = [ ./hosts/thinkpad/home.nix inputs.dots.homeModules.default ];
       # };
       nixosConfigurations = {
-        thinkpad = let
-          system = "x86_64-linux";
-        in nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = {
-            inherit inputs;
-            pkgs-unstable = nixpkgs-unstable.legacyPackages.${system};
+        thinkpad =
+          let
+            system = "x86_64-linux";
+          in
+          nixpkgs.lib.nixosSystem {
+            inherit system;
+            specialArgs = {
+              inherit inputs;
+              pkgs-unstable = nixpkgs-unstable.legacyPackages.${system};
+            };
+            modules = [
+              ./hosts/thinkpad/hardware-configuration.nix
+              {
+                nixpkgs = {
+                  hostPlatform = "x86_64-linux";
+                };
+              }
+              ./hosts/common.nix
+              ./hosts/thinkpad
+              home-manager.nixosModules.home-manager
+              {
+                home-manager = {
+                  useGlobalPkgs = true;
+                  useUserPackages = true;
+                  extraSpecialArgs = {
+                    # pkgs-unstable = nixpkgs-unstable.legacyPackages.${system};
+                  };
+                  users.doppler = {
+                    imports = [
+                      ./hosts/thinkpad/home.nix
+                      inputs.dots.homeModules.default
+                    ];
+                  };
+                };
+              }
+            ];
           };
-          modules = [
-            ./hosts/thinkpad/hardware-configuration.nix
-            {
-              nixpkgs = {
-                hostPlatform = "x86_64-linux";
-              };
-            }
-            ./hosts/common.nix
-            ./hosts/thinkpad
-            home-manager.nixosModules.home-manager
-            {
-              home-manager = {
-                useGlobalPkgs = true;
-                useUserPackages = true;
-                extraSpecialArgs = {
-                  # pkgs-unstable = nixpkgs-unstable.legacyPackages.${system};
-                };
-                users.doppler = {
-                  imports = [
-                    ./hosts/thinkpad/home.nix
-                    inputs.dots.homeModules.default
-                  ];
-                };
-              };
-            }
-          ];
-        };
         # mom's laptop
         nixos = nixpkgs.lib.nixosSystem {
           specialArgs = { inherit inputs; };
@@ -97,11 +105,13 @@
           system = "x86_64-linux";
           modules = [
             "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
-            ({ pkgs, ...}: {
+            ({ pkgs, ... }: {
               console.keyMap = "dvorak";
               environment.systemPackages = with pkgs; [
+                borgbackup
                 git
                 helix
+                disko
               ];
             })
           ];
