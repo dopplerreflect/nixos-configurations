@@ -4,6 +4,7 @@
   nixpkgs.overlays = [
     (self: super: {
       freecad = super.callPackage ../../programs/freecad-appimage.nix { };
+      orca-slicer = super.callPackage ../../programs/orca-slicer-appimage.nix { };
       # because youtubeSupport requires deno, which was like 1.6G
       mpv = super.mpv.override { youtubeSupport = false; };
     })
@@ -30,6 +31,7 @@
     nodejs
     openscad-unstable
     openscad-lsp
+    orca-slicer
     ripgrep
     scrcpy
     stellarium

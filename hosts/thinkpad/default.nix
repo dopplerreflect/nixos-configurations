@@ -133,7 +133,6 @@
     ./environment.systemPackages.nix
     ./environment.systemPackages-from-nixpkgs-unstable.nix
     ../../services/octoprint.nix
-    ../../programs/orca-slicer-appimage.nix
   ];
 
   security = {

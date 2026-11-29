@@ -1,6 +1,6 @@
 { pkgs, ... }:
 
-let
+pkgs.appimageTools.wrapType2 rec {
   pname = "orca-slicer-appimage";
   version = "2.5.3";
 
@@ -29,47 +29,38 @@ let
     startupNotify = true;
   };
 
-  orcaSlicer = pkgs.appimageTools.wrapType2 {
-    inherit pname version src;
+  extraPkgs = pkgs: [
+    pkgs.webkitgtk_4_1
+    pkgs.libsoup_3
+  ];
 
-    extraPkgs = pkgs: [
-      pkgs.webkitgtk_4_1
-      pkgs.libsoup_3
-    ];
+  extraInstallCommands = ''
+    install -Dm444 \
+      ${desktopItem}/share/applications/${pname}.desktop \
+      "$out/share/applications/${pname}.desktop"
 
-    extraInstallCommands = ''
-      install -Dm444 \
-        ${desktopItem}/share/applications/${pname}.desktop \
-        "$out/share/applications/${pname}.desktop"
+    # Prefer an OrcaSlicer icon rather than an unrelated bundled asset.
+    icon="$(find -L ${appimageContents} \
+      -type f -iname '*orca*.svg' -print -quit)"
 
-      # Prefer an OrcaSlicer icon rather than an unrelated bundled asset.
+    if [ -n "$icon" ]; then
+      install -Dm444 "$icon" \
+        "$out/share/icons/hicolor/scalable/apps/${pname}.svg"
+    else
       icon="$(find -L ${appimageContents} \
-        -type f -iname '*orca*.svg' -print -quit)"
+        -type f -iname '*orca*.png' -print -quit)"
 
       if [ -n "$icon" ]; then
         install -Dm444 "$icon" \
-          "$out/share/icons/hicolor/scalable/apps/${pname}.svg"
-      else
-        icon="$(find -L ${appimageContents} \
-          -type f -iname '*orca*.png' -print -quit)"
-
-        if [ -n "$icon" ]; then
-          install -Dm444 "$icon" \
-            "$out/share/pixmaps/${pname}.png"
-        fi
+          "$out/share/pixmaps/${pname}.png"
       fi
-    '';
+    fi
+  '';
 
-    meta = {
-      description = "OrcaSlicer 3D printing slicer, packaged from its AppImage";
-      homepage = "https://github.com/OrcaSlicer/OrcaSlicer";
-      mainProgram = pname;
-      platforms = [ "x86_64-linux" ];
-    };
+  meta = {
+    description = "OrcaSlicer 3D printing slicer, packaged from its AppImage";
+    homepage = "https://github.com/OrcaSlicer/OrcaSlicer";
+    mainProgram = pname;
+    platforms = [ "x86_64-linux" ];
   };
-in
-{
-  environment.systemPackages = [
-    orcaSlicer
-  ];
 }
