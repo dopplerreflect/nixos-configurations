@@ -4,6 +4,8 @@
   nixpkgs.overlays = [
     (self: super: {
       freecad = super.callPackage ../../programs/freecad { };
+      # because youtubeSupport requires deno, which was like 1.6G
+      mpv = super.mpv.override { youtubeSupport = false; };
     })
   ];
   
