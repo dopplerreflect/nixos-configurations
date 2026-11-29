@@ -33,6 +33,7 @@
 
   systemd.services.NetworkManager-wait-online.enable = false;
   services.openssh.enable = true;
+  services.resolved.enable = true;
 
   nixpkgs.config.allowUnfree = true;
 
