@@ -1,8 +1,8 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 
 let
   pname = "orca-slicer-appimage";
-  version = "2.5.2";
+  version = "2.5.3";
 
   src = pkgs.fetchurl {
     url =
@@ -10,7 +10,7 @@ let
       + "OrcaSlicer_Linux_AppImage_Ubuntu2404_V${version}.AppImage";
 
     # Replace with the "got:" hash reported by the first build.
-    hash = "sha256-IvqIiE3sP9vSnpDLqZEvz/b7V6YLG9wabBicYaawqHA=";
+    hash = "sha256-nyZ76w1iZNAybIiGFtKlqBRhrLhH3hxEpaMXizBJuJo=";
   };
 
   appimageContents = pkgs.appimageTools.extractType2 {
