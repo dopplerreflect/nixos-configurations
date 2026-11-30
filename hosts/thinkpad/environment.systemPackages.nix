@@ -20,6 +20,7 @@
     bun
     inputs.dgop.packages.${pkgs.stdenv.hostPlatform.system}.default
     ffmpegthumbnailer
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.freebuff
     freebuff-desktop
     freecad
     gimp3

@@ -18,6 +18,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dots.url = "github:gvolpe/dots";
+    # Provides the freebuff CLI (npm's freebuff is not in nixpkgs); its
+    # wrapBuddy patches the Bun binary's interpreter so NixOS can run it.
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      # Reuse the existing unstable pin; wrapBuddy ships inside this flake
+      # itself, so following only affects the wrapper toolchain.
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     # Only used by hosts/thinkpad/disk.nix, which is behind the useDisko
     # switch in hosts/thinkpad/hardware-configuration.nix.
     disko = {
