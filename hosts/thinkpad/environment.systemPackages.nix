@@ -3,6 +3,7 @@
 {
   nixpkgs.overlays = [
     (self: super: {
+      freebuff-desktop = super.callPackage ../../packages/freebuff-desktop-appimage.nix { };
       freecad = super.callPackage ../../packages/freecad-appimage.nix { };
       orca-slicer = super.callPackage ../../packages/orca-slicer-appimage.nix { };
       # because youtubeSupport requires deno, which was like 1.6G
@@ -19,6 +20,7 @@
     bun
     inputs.dgop.packages.${pkgs.stdenv.hostPlatform.system}.default
     ffmpegthumbnailer
+    freebuff-desktop
     freecad
     gimp3
     imv

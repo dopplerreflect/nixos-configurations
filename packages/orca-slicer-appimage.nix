@@ -1,6 +1,6 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
-pkgs.appimageTools.wrapType2 rec {
+let
   pname = "orca-slicer-appimage";
   version = "2.5.3";
 
@@ -9,12 +9,28 @@ pkgs.appimageTools.wrapType2 rec {
       "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v${version}/"
       + "OrcaSlicer_Linux_AppImage_Ubuntu2404_V${version}.AppImage";
 
-    # Replace with the "got:" hash reported by the first build.
     hash = "sha256-nyZ76w1iZNAybIiGFtKlqBRhrLhH3hxEpaMXizBJuJo=";
   };
 
-  appimageContents = pkgs.appimageTools.extractType2 {
+  appimageContents = pkgs.appimageTools.extract { inherit pname version src; };
+
+  # wrapType2 runs the AppImage's AppRun inside an FHS environment. Current
+  # nixpkgs no longer forwards `extraInstallCommands` to it, so the launcher
+  # files are installed by the runCommandLocal below instead.
+  wrapped = pkgs.appimageTools.wrapType2 {
     inherit pname version src;
+
+    extraPkgs = pkgs: [
+      pkgs.webkitgtk_4_1
+      pkgs.libsoup_3
+    ];
+
+    meta = {
+      description = "OrcaSlicer 3D printing slicer, packaged from its AppImage";
+      homepage = "https://github.com/OrcaSlicer/OrcaSlicer";
+      mainProgram = pname;
+      platforms = [ "x86_64-linux" ];
+    };
   };
 
   desktopItem = pkgs.makeDesktopItem {
@@ -25,18 +41,24 @@ pkgs.appimageTools.wrapType2 rec {
     exec = "${pname} %F";
     icon = pname;
     terminal = false;
-    categories = [ "Graphics" "3DGraphics" "Engineering" ];
+    categories = [
+      "Graphics"
+      "3DGraphics"
+      "Engineering"
+    ];
     startupNotify = true;
   };
+in
+pkgs.runCommandLocal "${pname}-${version}"
+  {
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    meta = wrapped.meta;
+  }
+  ''
+    mkdir -p $out/bin
+    makeWrapper ${wrapped}/bin/${pname} $out/bin/${pname}
 
-  extraPkgs = pkgs: [
-    pkgs.webkitgtk_4_1
-    pkgs.libsoup_3
-  ];
-
-  extraInstallCommands = ''
-    install -Dm444 \
-      ${desktopItem}/share/applications/${pname}.desktop \
+    install -Dm444 ${desktopItem}/share/applications/${pname}.desktop \
       "$out/share/applications/${pname}.desktop"
 
     # Prefer an OrcaSlicer icon rather than an unrelated bundled asset.
@@ -55,12 +77,4 @@ pkgs.appimageTools.wrapType2 rec {
           "$out/share/pixmaps/${pname}.png"
       fi
     fi
-  '';
-
-  meta = {
-    description = "OrcaSlicer 3D printing slicer, packaged from its AppImage";
-    homepage = "https://github.com/OrcaSlicer/OrcaSlicer";
-    mainProgram = pname;
-    platforms = [ "x86_64-linux" ];
-  };
-}
+  ''

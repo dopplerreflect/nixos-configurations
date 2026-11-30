@@ -21,6 +21,7 @@ window-rule {
     match app-id="^orca-slicer$"
     match app-id="^org.freecad.FreeCAD$"
     match app-id="^FreeCAD$"
+    match app-id="^@codebuff/freebuff-desktop$"
     open-maximized true
 }
 
