@@ -45,9 +45,9 @@ pkgs.runCommandLocal "${pname}-${version}"
     mkdir -p $out/bin
 
     # Wrap the binary to handle Wayland/XWayland and Intel iGPU quirks cleanly
+    # (APPIMAGE/APPDIR are set by the AppImage runtime inside the FHS wrapper,
+    # so clearing them here had no effect).
     makeWrapper ${wrapped}/bin/${pname} $out/bin/${pname} \
-      --unset APPIMAGE \
-      --unset APPDIR \
       --set QT_QPA_PLATFORM "xcb"
 
     # Install the .desktop file and icons so your app launcher finds it
@@ -56,5 +56,8 @@ pkgs.runCommandLocal "${pname}-${version}"
     substituteInPlace "$out/share/applications/org.freecad.FreeCAD.desktop" \
       --replace-fail 'Exec=AppRun' "Exec=${pname}"
 
-    cp -r ${appimageContents}/usr/share/icons "$out/share/"
+    # Only the hicolor theme carries FreeCAD's icons; Adwaita is a bundled
+    # copy of the desktop theme and is not ours to ship.
+    mkdir -p "$out/share/icons"
+    cp -r ${appimageContents}/usr/share/icons/hicolor "$out/share/icons/"
   ''

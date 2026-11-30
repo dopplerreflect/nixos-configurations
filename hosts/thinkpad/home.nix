@@ -49,6 +49,7 @@
 
   imports = [
     # ../../programs/hyprland
+    ../../programs/freebuff-desktop-update.nix
     ../../programs/fzf.nix
     ../../programs/ghostty.nix
     ../../programs/helix.nix
