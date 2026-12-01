@@ -51,6 +51,7 @@
       nssmdns4 = true;
       openFirewall = true;
     };
+    cockpit.enable = true;
     devmon.enable = true;
     displayManager = {
       dms-greeter = {
