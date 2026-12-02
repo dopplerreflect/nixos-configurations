@@ -26,21 +26,6 @@
     usePredictableInterfaceNames = true;
   };
 
-  # systemd.network.links = {
-  #   "10-internet" = {
-  #     matchConfig.PermanentMACAddress = "a0:ce:c8:de:a0:43";
-  #     linkConfig.Name = "eth0";
-  #   };
-  #   "11-internet" = {
-  #     matchConfig.PermanentMACAddress = "54:05:db:a6:f2:9c";
-  #     linkConfig.Name = "eth1";
-  #   };
-  #   "12-internet" = {
-  #     matchConfig.PermanentMACAddress = "3c:9c:0f:fc:0c:51";
-  #     linkConfig.Name = "wifi";
-  #   };
-  # };
-
   location = {
     latitude = 30.367999;
     longitude = -97.128106;
@@ -210,8 +195,6 @@
     font-awesome
     nerd-fonts.fira-code
   ];
-
-  # nixpkgs.config.allowInsecurePredicate = pkg: builtins.elem (lib.getName pkg) [ "googleearth-pro" ];
 
   nix = {
     settings = {

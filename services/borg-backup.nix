@@ -18,8 +18,8 @@ in
     exclude = [
       "/home/doppler/.cache"
       "/home/doppler/.local/share/Trash"
-      "/home/doppler/.local/share/Steam"
       "/home/doppler/.mozilla/firefox/*/storage"
+      "/home/doppler/.config/mozilla/firefox/firefox-mpris"
       "/home/doppler/.thunderbird"
       "*.iso"
       "*.img"
