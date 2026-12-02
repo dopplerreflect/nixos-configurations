@@ -117,7 +117,7 @@
   imports = [
     inputs.dms.nixosModules.dank-material-shell
     ./environment.systemPackages.nix
-    ./environment.systemPackages-from-nixpkgs-unstable.nix
+    # ./environment.systemPackages-from-nixpkgs-unstable.nix
     ../../services/octoprint.nix
     ../../services/borg-backup.nix
   ];

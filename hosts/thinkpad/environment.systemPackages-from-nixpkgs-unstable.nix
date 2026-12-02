@@ -7,7 +7,7 @@
   };
 
   environment.systemPackages = [
-    pkgsUnstable.bambu-studio
+    # pkgsUnstable.bambu-studio
     # pkgsUnstable.orca-slicer
   ];
 }

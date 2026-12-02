@@ -3,6 +3,7 @@
 {
   nixpkgs.overlays = [
     (self: super: {
+      bambu-studio = super.callPackage ../../packages/bambu-studio-appimage.nix { };
       freebuff-desktop = super.callPackage ../../packages/freebuff-desktop-appimage.nix { };
       freecad = super.callPackage ../../packages/freecad-appimage.nix { };
       orca-slicer = super.callPackage ../../packages/orca-slicer-appimage.nix { };
@@ -14,6 +15,7 @@
   environment.systemPackages = with pkgs; [
     android-tools
     authenticator
+    bambu-studio
     bitwarden-desktop
     blender
     btop
