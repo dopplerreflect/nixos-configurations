@@ -123,7 +123,11 @@
   ];
 
   security = {
-    pam.services.greetd.enableGnomeKeyring = true;
+    pam.services = {
+      greetd.enableGnomeKeyring = true;
+      login.fprintAuth = false;
+      greetd.fprintAuth = false;
+    };
     polkit.enable = true;
     rtkit.enable = true;
   };
