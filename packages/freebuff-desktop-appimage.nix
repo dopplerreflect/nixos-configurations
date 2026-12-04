@@ -2,7 +2,7 @@
 
 let
   pname = "freebuff-desktop";
-  version = "0.0.206";
+  version = "0.0.209";
 
   src = pkgs.fetchurl {
     url =
@@ -11,7 +11,7 @@ let
 
     # sha256 of the published asset, as reported by
     # `nix hash convert --hash-algo sha256 --to sri <asset sha256>`.
-    hash = "sha256-nGv11Ut2YiqSMZ06XTR/MU1y7M2rZxuuhHuPPwXjPw8=";
+    hash = "sha256-Y7zLT0lVkpU06RkqdDX7N/EB58PXEZHccu7aL8HaPJ8=";
   };
 
   appimageContents = pkgs.appimageTools.extract { inherit pname version src; };
