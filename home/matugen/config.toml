@@ -1,0 +1,17 @@
+# DMS rebuilds matugen's config on every wallpaper/theme pass: it copies the
+# config table of this file and appends its own template tables plus ours (see
+# userConfigSection/buildMergedConfig in core/internal/matugen/matugen.go).
+# dms-colors.json is committed before the template pass, so `--from-dms` reads
+# the colors that were just generated.
+#
+# Keep this comment free of the literal section headers: DMS locates them with a
+# plain string search, so a mention above the table truncates what it copies.
+#
+# DMS 2.1 has no dux-icons integration of its own, and matugen runs hooks only
+# as part of a template, so dux-icons.txt exists solely to carry this one.
+[config]
+
+[templates.dux_icons]
+input_path = '~/.config/matugen/dux-icons.txt'
+output_path = '~/.cache/matugen/dux-icons.colors'
+post_hook = 'sh -c "command -v dux-icons >/dev/null 2>&1 && dux-icons --from-dms >/dev/null"'

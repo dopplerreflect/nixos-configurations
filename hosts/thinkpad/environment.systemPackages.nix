@@ -4,6 +4,7 @@
   nixpkgs.overlays = [
     (self: super: {
       bambu-studio = super.callPackage ../../packages/bambu-studio-appimage.nix { };
+      dux-icons = super.callPackage ../../packages/dux-icons.nix { };
       freebuff-desktop = super.callPackage ../../packages/freebuff-desktop-appimage.nix { };
       freecad = super.callPackage ../../packages/freecad-appimage.nix { };
       orca-slicer = super.callPackage ../../packages/orca-slicer-appimage.nix { };
@@ -21,6 +22,7 @@
     btop
     bun
     inputs.dgop.packages.${pkgs.stdenv.hostPlatform.system}.default
+    dux-icons
     ffmpegthumbnailer
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.freebuff
     freebuff-desktop

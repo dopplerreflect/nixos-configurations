@@ -67,6 +67,9 @@
   };
 
   xdg.configFile = {
+    # Tracked so DMS's matugen pass regenerates the dux-icons theme.
+    "matugen/config.toml".source = config.dotfiles.make ../../home/matugen/config.toml;
+    "matugen/dux-icons.txt".source = config.dotfiles.make ../../home/matugen/dux-icons.txt;
     niri = {
       source = config.dotfiles.make ../../home/niri;
       recursive = true;

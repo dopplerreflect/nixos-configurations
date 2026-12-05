@@ -1,0 +1,3 @@
+# Rendered by matugen on every wallpaper/theme pass. Its only purpose is to give
+# the dux-icons regeneration hook in config.toml a template to run after.
+{{colors.primary.default.hex}}
