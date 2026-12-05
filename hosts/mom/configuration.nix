@@ -41,7 +41,7 @@
         enable = true;
         user = "gail";
       };
-      dms-greeter = {
+      dux-greeter = {
         enable = true;
         compositor.name = "niri";
         configHome = "/home/doppler";

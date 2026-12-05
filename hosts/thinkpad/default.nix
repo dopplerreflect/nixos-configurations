@@ -39,7 +39,7 @@
     cockpit.enable = true;
     devmon.enable = true;
     displayManager = {
-      dms-greeter = {
+      dux-greeter = {
         enable = true;
         compositor = {
           name = "niri";
@@ -118,7 +118,7 @@
     inputs.dms.nixosModules.dank-material-shell
     ./environment.systemPackages.nix
     # ./environment.systemPackages-from-nixpkgs-unstable.nix
-    ../../services/octoprint.nix
+    # ../../services/octoprint.nix
     ../../services/borg-backup.nix
   ];
 
@@ -203,7 +203,7 @@
   nix = {
     settings = {
       auto-optimise-store = true;
-      experimental-features = "nix-command flakes";
+      experimental-features = ["nix-command" "flakes"];
     };
   };
 
