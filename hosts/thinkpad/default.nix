@@ -190,6 +190,15 @@
     xwayland.enable = true;
   };
 
+  # Home Manager activation runs as a boot-time system unit (before
+  # systemd-user-sessions.service, so before logind creates /run/user/1000) and
+  # therefore has no XDG_RUNTIME_DIR. Its dconf step starts a private D-Bus
+  # session which dbus-activates gvfsd, and gvfsd-fuse then falls back to the
+  # legacy $HOME/.gvfs path. That session dies immediately, leaving a stale FUSE
+  # mount that only uid 1000 may access, so the root-run borg job fails with
+  # EACCES. Keep GIO off the gvfs daemon for this unit only.
+  systemd.services."home-manager-doppler".environment.GIO_USE_VFS = "local";
+
   users = {
     mutableUsers = false;
     users.doppler = {

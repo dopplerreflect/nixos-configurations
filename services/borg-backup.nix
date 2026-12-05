@@ -19,6 +19,7 @@ in
       "/home/doppler/.cache"
       "/home/doppler/.config/mozilla/firefox/firefox-mpris"
       "/home/doppler/.config/VSCodium"
+      "/home/doppler/.gvfs"
       "/home/doppler/.local/share/Trash"
       "/home/doppler/.mozilla/firefox/*/storage"
       "/home/doppler/.ollama"
