@@ -93,7 +93,7 @@
   nixpkgs.config.allowUnfree = true;
 
   environment.systemPackages = with pkgs; [
-    
+    git
     helix
     jujutsu
     kitty
