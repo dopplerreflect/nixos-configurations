@@ -30,6 +30,21 @@
     latitude = 30.367999;
     longitude = -97.128106;
   };
+
+  # Decrypted at activation from secrets/windy-api-key.age, which is encrypted to
+  # this host's SSH host key and the user's age key. The plugin reads the file at
+  # request time, so the key never reaches the nix store.
+  age = {
+    identityPaths = [
+      "/etc/ssh/ssh_host_ed25519_key"
+      "/home/doppler/.config/sops/age/keys.txt"
+    ];
+    secrets.windy-api-key = {
+      file = ../../secrets/windy-api-key.age;
+      owner = "doppler";
+      mode = "0400";
+    };
+  };
   services = {
     avahi = {
       enable = true;
@@ -115,6 +130,7 @@
     };
   };
   imports = [
+    inputs.agenix.nixosModules.default
     inputs.dms.nixosModules.dank-material-shell
     ./environment.systemPackages.nix
     # ./environment.systemPackages-from-nixpkgs-unstable.nix
@@ -160,6 +176,7 @@
         enable = true;
         restartIfChanged = true;
       };
+      plugins.WindyStation.src = ../../home/dms/plugins/WindyStation;
     };
     # dsearch = {
     #   enable = true;

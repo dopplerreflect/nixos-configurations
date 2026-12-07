@@ -14,6 +14,7 @@
   ];
   
   environment.systemPackages = with pkgs; [
+    inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     android-tools
     authenticator
     bambu-studio

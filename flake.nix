@@ -18,6 +18,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dots.url = "github:gvolpe/dots";
+    # Decrypts the Windy API key at activation into /run/agenix.
+    agenix = {
+      url = "github:ryantm/agenix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Provides the freebuff CLI (npm's freebuff is not in nixpkgs); its
     # wrapBuddy patches the Bun binary's interpreter so NixOS can run it.
     llm-agents = {
