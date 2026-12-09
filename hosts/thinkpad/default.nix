@@ -136,6 +136,7 @@
     # ./environment.systemPackages-from-nixpkgs-unstable.nix
     # ../../services/octoprint.nix
     ../../services/borg-backup.nix
+    ../../packages/3mf-thumbnailer.nix
   ];
 
   security = {
