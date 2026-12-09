@@ -31,9 +31,10 @@
     longitude = -97.128106;
   };
 
-  # Decrypted at activation from secrets/windy-api-key.age, which is encrypted to
-  # this host's SSH host key and the user's age key. The plugin reads the file at
-  # request time, so the key never reaches the nix store.
+  # Decrypted at activation from the encrypted files in secrets/, which are
+  # encrypted to this host's SSH host key and the user's age key. The plugin reads
+  # them at request time, so the keys never reach the nix store. Ecowitt is the
+  # preferred source; the Windy key is only the fallback.
   age = {
     identityPaths = [
       "/etc/ssh/ssh_host_ed25519_key"
@@ -41,6 +42,11 @@
     ];
     secrets.windy-api-key = {
       file = ../../secrets/windy-api-key.age;
+      owner = "doppler";
+      mode = "0400";
+    };
+    secrets.ecowitt-credentials = {
+      file = ../../secrets/ecowitt-credentials.age;
       owner = "doppler";
       mode = "0400";
     };
