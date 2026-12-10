@@ -10,7 +10,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dms = {
-      url = "github:duxlabs-dev/dux-shell/stable";
+      # url = "github:duxlabs-dev/dux-shell/stable";
+      # url = "git+file:///home/doppler/Code/dux-shell?rev=43255a46ea01e9d0de1fe8ce9897c0d71566b2a8";
+      url = "git+file:///home/doppler/Code/dux-shell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dgop = {
