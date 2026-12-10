@@ -55,10 +55,12 @@ in the WS View Plus app or the device list on ecowitt.net.
 
 ### Creating the Ecowitt secret
 
-There is no `secrets.nix` in this repo, so `agenix -e` cannot know the
-recipients for a new file. Encrypt it directly instead — the two recipients are
-this host (from `/etc/ssh/ssh_host_ed25519_key`) and the user (from
-`~/.config/sops/age/keys.txt`):
+`agenix-rules.nix` in the repo root lists the two recipients: this host (from
+`/etc/ssh/ssh_host_ed25519_key`) and the user (from
+`~/.config/sops/age/keys.txt`). `agenix` looks the secret up by the name you
+type, so run these commands from the repo root and give the path relative to it.
+A path typed from another directory, or an absolute path, does not match a name
+in the rules file. Encrypt a new file directly:
 
 ```sh
 umask 077
@@ -72,19 +74,15 @@ nix shell nixpkgs#age -c age \
   -r age1d7cxya9wxd042c2waxlmu7cwg7yjacwkmjpgte0a47lkcmn0yszsjz3anx \
   -o secrets/ecowitt-credentials.age /tmp/ecowitt-credentials
 rm /tmp/ecowitt-credentials
-sudo agenix -d secrets/ecowitt-credentials.age -i /home/doppler/.config/sops/age/keys.txt
 ```
 
-The `nixos-rebuild build` or `test` in the next step fails at evaluation until
-`secrets/ecowitt-credentials.age` exists, since the flake references it.
+The host build fails at evaluation until `secrets/ecowitt-credentials.age`
+exists, since the flake references it.
 
-To rotate either existing secret (agenix reads the recipients from the file
-header, so no rules file is needed):
+### Reading and rotating the secrets
 
-```sh
-sudo agenix -e secrets/ecowitt-credentials.age -i /home/doppler/.config/sops/age/keys.txt
-sudo nixos-rebuild test --flake .#thinkpad
-```
+Follow `secrets/README.md`: `age -d` to read a file, `agenix -e` to change one
+value, `agenix -r` to rekey every file.
 
 ### Environment overrides
 
