@@ -1,31 +1,50 @@
 # Windy Station
 
-A weather provider plugin for Dux Modular Shell (DMS) that reads a public
-[Windy station](https://stations.windy.com) and feeds the weather widgets.
+A weather provider plugin for Dux Modular Shell (DMS) that reports the current
+conditions of an Ecowitt station and leaves the forecast to the next provider,
+Open-Meteo by default.
 
-The station is fixed, so the location DMS sends is ignored. The plugin reports
-the station's latest reading as the current conditions, plus hourly averages and
-today's high and low from its recent observations. Future hours, the forecast
-icon and sun times are filled in by the other enabled providers.
+The station is fixed, so the location DMS sends is ignored.
 
-Station `FEAykiY` (Warren Rd, Lexington TX) is in America/Chicago. The station
-id and timezone can be overridden with `WINDY_STATION_ID` and
-`WINDY_STATION_TIMEZONE`.
+## How the two halves are split
 
-## Sources
+DMS asks the enabled weather providers at once. The first one in the list that
+answers is the source, and the later ones fill in every reading the source leaves
+empty. This provider reports the station's current conditions and the hour and day
+slots of a seven-day window, with no readings in those slots:
+
+- The current panes (current conditions, readings) use `current`: the station's
+  temperature, humidity, pressure, wind and day or night flag.
+- The hourly and daily panes use the hourly and daily slots, which Open-Meteo
+  fills in full. DMS fills or computes the sun and moon times itself.
+
+Readings the station has no sensor for, such as the weather code and the feels-like
+temperature, come from the same provider.
+
+So the plugin must stand above Open-Meteo (or another forecast provider) in
+Settings → Weather → Weather providers, and that provider must stay enabled. DMS
+gives the other providers three seconds after this one answers, so with Open-Meteo
+switched off or slow, the hourly and daily panes stay empty.
+
+The station's own history is not used. The seven-day window is the one Open-Meteo
+answers for (`forecast_days=7` in the shell); with a different setting there, the
+days beyond it would stay empty.
+
+## Sources of the current conditions
 
 Ecowitt's cloud API is preferred: Windy publishes this station's temperature
 rounded to whole degrees Celsius, so an Ecowitt dashboard reading of 47 °F
 (8.3 °C) reaches Windy as 8 °C and the widgets show 46 °F for as long as the
-temperature stays in that degree. With Ecowitt credentials installed the
-provider reads `device/real_time` for current conditions and `device/history`
-(five-minute samples, last 24 hours) for the hourly chart and today's high and
-low, which keeps tenths of a degree and matches the dashboard.
+temperature stays in that degree. With Ecowitt credentials installed the provider
+reads `device/real_time`, which keeps tenths of a degree and matches the dashboard.
 
-Without usable credentials, or when the Ecowitt call fails, the provider writes
-the reason to stderr and falls back to the Windy station feed. Windy returns
-roughly three days of five-minute readings, so the hourly chart covers that
-window in fallback mode.
+Without usable credentials, or when the Ecowitt call fails, the provider writes the
+reason to stderr and uses the latest reading of the Windy station feed instead.
+Windy returns about three days of five-minute readings; only the latest is used.
+
+Station `FEAykiY` (Warren Rd, Lexington TX) is in America/Chicago. The station id
+and timezone can be overridden with `WINDY_STATION_ID` and
+`WINDY_STATION_TIMEZONE`.
 
 ## API keys
 
@@ -104,8 +123,11 @@ programs.dank-material-shell.plugins.WindyStation.src =
 plus `inputs.agenix.nixosModules.default` in the host imports, the `age` block
 from `hosts/thinkpad/default.nix`, and the encrypted files in `secrets/`. Then
 enable the plugin under Settings → Plugins, and switch the provider on under
-Settings → Date, time & region → Weather → Weather providers. Drag it in that
-list to set its priority against Open-Meteo and MET Norway.
+Settings → Date, time & region → Weather → Weather providers. Put it above
+Open-Meteo and keep Open-Meteo enabled.
+
+A change to the script needs a rebuild, because the Nix module installs the
+plugin from the store.
 
 ## Test
 
@@ -119,12 +141,14 @@ echo '{"latitude":30.37,"longitude":-97.13}' \
   | WINDY_API_KEY_FILE=/run/agenix/windy-api-key ./windy-station.js
 ```
 
-With both credentials installed, `current.temperature_2m` should match the
-Ecowitt dashboard to a tenth of a degree (`temperature_2m` is Celsius;
-multiply by 9/5 and add 32 for Fahrenheit). A Windy reply is rendered as whole
+The output holds `current` with the station's readings, and seven days of
+`hourly.time` and `daily.time` with no values in them. `current.temperature_2m`
+is Celsius; multiply by 9/5 and add 32 for Fahrenheit, and it should match the
+Ecowitt dashboard to a tenth of a degree. A Windy reply is rendered as whole
 degrees, which is the problem the Ecowitt path avoids.
 
-An Ecowitt failure prints the reason on stderr and falls back to Windy; a Windy
-failure (non-2xx) exits non-zero with the reason on stderr. No readings at all
-prints nothing and exits 0, which DMS treats as "no forecast". If a secret is
+The merged result is what the shell shows: with Open-Meteo after this provider,
+`filled` lists `openmeteo` and every hour and day slot holds Open-Meteo's
+forecast. An Ecowitt failure prints the reason on stderr and falls back to Windy;
+a Windy failure (non-2xx) exits non-zero with the reason on stderr. If a secret is
 missing or unreadable the script names the path it tried.

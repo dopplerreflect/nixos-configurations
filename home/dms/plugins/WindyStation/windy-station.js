@@ -3,7 +3,13 @@
 //
 // DMS runs this once per lookup with the requested location on stdin and reads an
 // Open-Meteo-shaped forecast from stdout. A station is fixed to one place, so the
-// location is ignored and everything comes from the station's recent observations.
+// location is ignored.
+//
+// DMS asks the enabled providers at once: the first one in the list that answers is
+// the source, and the later ones fill in every reading it lacks. This provider reports
+// the station's current conditions and only the hour and day slots of the forecast
+// window, so the current panes show the station and the hourly and daily panes show
+// the forecast of the next provider in the list, Open-Meteo by default.
 //
 // Ecowitt's cloud API is preferred when its credentials are available: Windy
 // publishes this station's temperature rounded to whole degrees Celsius, while
@@ -24,6 +30,10 @@ const ECOWITT_CREDENTIALS_FILE =
 const TIMEZONE = process.env.WINDY_STATION_TIMEZONE || "America/Chicago";
 const STATION_LAT = Number(process.env.WINDY_STATION_LAT || 30.3673);
 const STATION_LON = Number(process.env.WINDY_STATION_LON || -97.1273);
+
+// The window Open-Meteo answers for, seven days from local midnight today. DMS fills
+// the slots the source lists and never moves them, so they have to line up.
+const FORECAST_DAYS = 7;
 
 const ENDPOINT = `https://stations.windy.com/api/v2/opendata/station/${encodeURIComponent(STATION_ID)}/observation`;
 const ECOWITT_ENDPOINT =
@@ -141,9 +151,11 @@ function localDate(date) {
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
-// Ecowitt history wants a naive UTC timestamp.
-function utcStamp(date) {
-  return date.toISOString().slice(0, 19).replace("T", " ");
+// The instant local midnight began, for the forecast window.
+function localMidnight(date) {
+  const parts = localParts(date);
+  const elapsed = Number(parts.hour) * 3600 + Number(parts.minute) * 60 + date.getSeconds();
+  return new Date(date.getTime() - elapsed * 1000 - date.getMilliseconds());
 }
 
 function utcOffsetSeconds(date) {
@@ -214,49 +226,6 @@ function readingsFrom(observations) {
   return readings;
 }
 
-// Ecowitt history stores each metric as { unit, list: { unixSeconds: value } }.
-function ecowittReadings(history) {
-  const data = history || {};
-  const list = (group, metric) => data[group]?.[metric]?.list || {};
-
-  const temperatures = list("outdoor", "temperature");
-  const dewPoints = list("outdoor", "dew_point");
-  const humidities = list("outdoor", "humidity");
-  const pressures = list("pressure", "relative");
-  const windSpeeds = list("wind", "wind_speed");
-  const windDirections = list("wind", "wind_direction");
-  const uvIndices = list("solar_and_uvi", "uvi");
-  const solarRadiation = list("solar_and_uvi", "solar");
-
-  const temperatureUnit = data.outdoor?.temperature?.unit;
-  const dewPointUnit = data.outdoor?.dew_point?.unit;
-  const pressureUnit = data.pressure?.relative?.unit;
-  const windUnit = data.wind?.wind_speed?.unit;
-
-  const readings = [];
-  for (const key of Object.keys(temperatures)) {
-    const seconds = Number(key);
-    if (!Number.isFinite(seconds)) continue;
-    const date = new Date(seconds * 1000);
-    if (Number.isNaN(date.getTime())) continue;
-
-    readings.push({
-      date,
-      temperature: toCelsius(numeric(temperatures[key]), temperatureUnit),
-      dewPoint: toCelsius(numeric(dewPoints[key]), dewPointUnit),
-      humidity: numeric(humidities[key]),
-      pressure: toHectopascal(numeric(pressures[key]), pressureUnit),
-      windSpeed: toKmh(numeric(windSpeeds[key]), windUnit),
-      windDirection: numeric(windDirections[key]),
-      uv: numeric(uvIndices[key]),
-      solar: numeric(solarRadiation[key]),
-    });
-  }
-
-  readings.sort((a, b) => a.date - b.date);
-  return readings;
-}
-
 // Ecowitt real-time leaves are { time, unit, value } for the latest reading.
 function ecowittCurrent(data) {
   const outdoor = data.outdoor || {};
@@ -292,98 +261,6 @@ function ecowittCurrent(data) {
   };
 }
 
-function average(values) {
-  const present = values.filter(isNumber);
-  if (!present.length) return null;
-  return round1(present.reduce((sum, value) => sum + value, 0) / present.length);
-}
-
-function maximum(values) {
-  const present = values.filter(isNumber);
-  return present.length ? Math.max(...present) : null;
-}
-
-function minimum(values) {
-  const present = values.filter(isNumber);
-  return present.length ? Math.min(...present) : null;
-}
-
-// Observations are every five minutes; DMS wants one entry per local hour.
-function hourlyFrom(readings) {
-  const buckets = new Map();
-
-  for (const reading of readings) {
-    const key = localHour(reading.date);
-    let bucket = buckets.get(key);
-    if (!bucket) {
-      bucket = { key, temperature: [], dewPoint: [], humidity: [], pressure: [], windSpeed: [], uv: [], solar: [] };
-      buckets.set(key, bucket);
-    }
-    bucket.temperature.push(reading.temperature);
-    bucket.dewPoint.push(reading.dewPoint);
-    bucket.humidity.push(reading.humidity);
-    bucket.pressure.push(reading.pressure);
-    bucket.windSpeed.push(reading.windSpeed);
-    bucket.uv.push(reading.uv);
-    bucket.solar.push(reading.solar);
-  }
-
-  const hours = [...buckets.values()].sort((a, b) => (a.key < b.key ? -1 : 1));
-  const hourly = {
-    time: hours.map((hour) => hour.key),
-    temperature_2m: [],
-    relative_humidity_2m: [],
-    dew_point_2m: [],
-    wind_speed_10m: [],
-    surface_pressure: [],
-    uv_index: [],
-    is_day: [],
-  };
-
-  for (const hour of hours) {
-    hourly.temperature_2m.push(average(hour.temperature));
-    hourly.relative_humidity_2m.push(average(hour.humidity));
-    hourly.dew_point_2m.push(average(hour.dewPoint));
-    hourly.wind_speed_10m.push(average(hour.windSpeed));
-    hourly.surface_pressure.push(average(hour.pressure));
-    hourly.uv_index.push(maximum(hour.uv));
-    const solar = maximum(hour.solar);
-    hourly.is_day.push(solar === null ? null : solar > 1 ? 1 : 0);
-  }
-
-  return hourly;
-}
-
-// DMS expects daily to start with today, so earlier days are dropped.
-function dailyFrom(readings, today) {
-  const days = new Map();
-
-  for (const reading of readings) {
-    const key = localDate(reading.date);
-    if (key < today) continue;
-    let day = days.get(key);
-    if (!day) {
-      day = { key, temperature: [] };
-      days.set(key, day);
-    }
-    day.temperature.push(reading.temperature);
-  }
-
-  const sorted = [...days.values()].sort((a, b) => (a.key < b.key ? -1 : 1));
-  const daily = {
-    time: sorted.map((day) => day.key),
-    temperature_2m_max: [],
-    temperature_2m_min: [],
-  };
-
-  for (const day of sorted) {
-    daily.temperature_2m_max.push(maximum(day.temperature));
-    daily.temperature_2m_min.push(minimum(day.temperature));
-  }
-
-  return daily;
-}
-
 function currentFrom(reading) {
   return {
     time: localMinute(reading.date),
@@ -396,19 +273,31 @@ function currentFrom(reading) {
   };
 }
 
-function forecastFrom({ latitude, longitude, readings, current }) {
-  const hourly = hourlyFrom(readings);
-  const daily = dailyFrom(readings, localDate(current.date));
-  if (!hourly.time.length || !daily.time.length) return null;
+// The hour and day slots the forecast goes in, with no readings: the next provider
+// fills them, and DMS computes the sun and moon times itself.
+function forecastWindow(now) {
+  const midnight = localMidnight(now);
+  const hourly = [];
+  for (let hour = 0; hour < FORECAST_DAYS * 24; hour++) {
+    hourly.push(localHour(new Date(midnight.getTime() + hour * 3600 * 1000)));
+  }
+  const daily = [];
+  for (let day = 0; day < FORECAST_DAYS; day++) {
+    daily.push(localDate(new Date(midnight.getTime() + (day * 24 + 12) * 3600 * 1000)));
+  }
+  return { hourly: { time: hourly }, daily: { time: daily } };
+}
 
+function forecastFrom({ latitude, longitude, current }) {
+  const window = forecastWindow(current.date);
   return {
     latitude,
     longitude,
     timezone: TIMEZONE,
     utc_offset_seconds: utcOffsetSeconds(current.date),
     current: currentFrom(current),
-    hourly,
-    daily,
+    hourly: window.hourly,
+    daily: window.daily,
   };
 }
 
@@ -430,16 +319,14 @@ async function windyForecast() {
 
   const observations = await response.json();
   const readings = readingsFrom(observations);
-  // No output with exit 0 is "no forecast": the providers below answer instead.
+  // No output with exit 0 is "no forecast": DMS falls back to the next provider.
   if (!readings.length) return null;
 
-  const latest = readings[readings.length - 1];
   const header = observations.header || {};
   return forecastFrom({
     latitude: header.lat,
     longitude: header.lon,
-    readings,
-    current: latest,
+    current: readings[readings.length - 1],
   });
 }
 
@@ -466,41 +353,16 @@ async function ecowittRequest(credentials, endpoint, params) {
 }
 
 async function ecowittForecast(credentials) {
-  const units = {
+  const realTime = await ecowittRequest(credentials, "real_time", {
     temp_unitid: "1",
     pressure_unitid: "3",
     wind_speed_unitid: "6",
-  };
-  const channels = "outdoor,pressure,wind,solar_and_uvi";
-
-  const realTime = await ecowittRequest(credentials, "real_time", { ...units, call_back: channels });
+    call_back: "outdoor,pressure,wind,solar_and_uvi",
+  });
   const current = ecowittCurrent(realTime);
   if (!current || current.temperature === null) throw new Error("no current temperature");
 
-  // 5-minute history covers the last day at the finest resolution Ecowitt keeps.
-  let readings = [];
-  try {
-    const end = new Date();
-    const start = new Date(end.getTime() - 23 * 3600 * 1000);
-    const history = await ecowittRequest(credentials, "history", {
-      ...units,
-      call_back: channels,
-      cycle_type: "5min",
-      start_date: utcStamp(start),
-      end_date: utcStamp(end),
-    });
-    readings = ecowittReadings(history);
-  } catch (error) {
-    warn(`Ecowitt history unavailable (${error.message}); using the latest reading only`);
-  }
-  if (!readings.length) readings = [current];
-
-  return forecastFrom({
-    latitude: STATION_LAT,
-    longitude: STATION_LON,
-    readings,
-    current,
-  });
+  return forecastFrom({ latitude: STATION_LAT, longitude: STATION_LON, current });
 }
 
 async function main() {

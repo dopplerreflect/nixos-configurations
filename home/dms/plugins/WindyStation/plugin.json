@@ -1,8 +1,8 @@
 {
   "id": "windyStation",
   "name": "Ecowitt Station",
-  "description": "Current conditions and recent readings from a public Ecowitt weather station",
-  "version": "1.0.1",
+  "description": "Current conditions from an Ecowitt weather station; the hourly and daily forecast come from the next provider",
+  "version": "1.1.0",
   "author": "doppler",
   "type": "weather",
   "requires_dms": ">=2.1.1",
