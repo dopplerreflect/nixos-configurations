@@ -115,11 +115,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796886468,
-        "narHash": "sha256-BoF/FSC2FwZuRcoGFV18KmG/vssZzIjsiMY1WHOQVnY=",
-        "ref": "refs/heads/weather-single-rounding",
-        "rev": "771b63b8efbaaa7c135b6456aecc0fdeeeb04141",
-        "revCount": 6046,
+        "lastModified": 1796946149,
+        "narHash": "sha256-5UF5Cdh07YgwyahZBJYZla7bYzz/o4OsXuC29CgbZQE=",
+        "rev": "ce1319aa406dc9d57b1448ec3857be2bda8785cd",
+        "revCount": 6054,
         "type": "git",
         "url": "file:///home/doppler/Code/dux-shell"
       },
@@ -151,11 +150,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796656077,
-        "narHash": "sha256-PF357zaTF/D6WcXH+7M4DRfDo8ZsG0fOG6pLX3GOlSY=",
+        "lastModified": 1796920667,
+        "narHash": "sha256-8hBn2KxbWzQ69BJ5oQGKHezJsrrlc5r6FIlZVEg+HT0=",
         "owner": "duxlabs-dev",
         "repo": "dux-qt-base",
-        "rev": "937fcdbe00495707e23eb9e060c88aaaabcd538e",
+        "rev": "26a25a8834d8010aa3a6133757438ecc9a9b6342",
         "type": "github"
       },
       "original": {
@@ -232,11 +231,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796892309,
-        "narHash": "sha256-wXvZDH4OY4dFYOuGhD0nlzorXDypJL15cLWxl8DyA7U=",
+        "lastModified": 1796951918,
+        "narHash": "sha256-0ThEGATk7lA6i6XuNk+7shuDdQKscnc73Q73aaS7zh0=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "e641f80b4ed274d2eafaadef87d9fa8590edd6a0",
+        "rev": "3c86edb22294daf3848ca9a86b0577276c52abb1",
         "type": "github"
       },
       "original": {

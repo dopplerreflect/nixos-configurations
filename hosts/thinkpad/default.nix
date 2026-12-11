@@ -51,7 +51,14 @@
       nssmdns4 = true;
       openFirewall = true;
     };
-    cockpit.enable = true;
+    cockpit = {
+      enable = true;
+      # Cockpit serves plain HTTP to localhost instead of redirecting, so https
+      # links are unnecessary (and trip Firefox's untrusted-certificate page).
+      # The WebSocket still has its Origin checked against this list.
+      allowed-origins = [ "http://localhost:9090" ];
+      plugins = [ pkgs.cockpit-machines ];
+    };
     devmon.enable = true;
     displayManager = {
       dux-greeter = {
@@ -145,7 +152,19 @@
       login.fprintAuth = false;
       greetd.fprintAuth = false;
     };
-    polkit.enable = true;
+    polkit = {
+      enable = true;
+      # libvirt-dbus runs as the "libvirtdbus" user and opens libvirtd's socket,
+      # which authenticates via polkit; that context has no agent to prompt, so
+      # authorize this one action for it explicitly.
+      extraConfig = ''
+        polkit.addRule(function(action, subject) {
+          if (action.id == "org.libvirt.unix.manage" && subject.user == "libvirtdbus") {
+            return polkit.Result.YES;
+          }
+        });
+      '';
+    };
     rtkit.enable = true;
   };
 
@@ -159,7 +178,12 @@
   };
 
   virtualisation = {
-    libvirtd.enable = true;
+    libvirtd = {
+      enable = true;
+      # cockpit-machines hides its manifest unless this unit exists, and it talks
+      # to libvirt over D-Bus (org.libvirt) rather than the legacy socket.
+      dbus.enable = true;
+    };
   };
 
   programs = {
