@@ -143,6 +143,7 @@
     # ./environment.systemPackages-from-nixpkgs-unstable.nix
     # ../../services/octoprint.nix
     ../../services/borg-backup.nix
+    ../../services/wallpaper-manager.nix
     ../../packages/3mf-thumbnailer.nix
   ];
 
