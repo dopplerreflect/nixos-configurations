@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Windy Station weather provider for Dux Modular Shell (DMS).
+// Ecowitt Station weather provider for Dux Modular Shell (DMS).
 //
 // DMS runs this once per lookup with the requested location on stdin and reads an
 // Open-Meteo-shaped forecast from stdout. A station is fixed to one place, so the
@@ -11,55 +11,34 @@
 // window, so the current panes show the station and the hourly and daily panes show
 // the forecast of the next provider in the list, Open-Meteo by default.
 //
-// Ecowitt's cloud API is preferred when its credentials are available: Windy
-// publishes this station's temperature rounded to whole degrees Celsius, while
-// Ecowitt keeps tenths. The Windy station feed is the fallback.
+// The readings come from Ecowitt's cloud API, `device/real_time`, which keeps tenths
+// of a degree Celsius.
 //
-// Override with WINDY_STATION_ID, WINDY_API_KEY, WINDY_API_KEY_FILE,
-// WINDY_STATION_TIMEZONE, ECOWITT_CREDENTIALS_FILE, ECOWITT_APPLICATION_KEY,
-// ECOWITT_API_KEY, ECOWITT_MAC, ECOWITT_IMEI and ECOWITT_API_BASE.
+// Override with ECOWITT_CREDENTIALS_FILE, ECOWITT_APPLICATION_KEY, ECOWITT_API_KEY,
+// ECOWITT_MAC, ECOWITT_IMEI, ECOWITT_API_BASE, ECOWITT_STATION_TIMEZONE,
+// ECOWITT_STATION_LAT and ECOWITT_STATION_LON.
 
 const fs = require("node:fs");
 
-const STATION_ID = process.env.WINDY_STATION_ID || "FEAykiY";
 // agenix decrypts the keys at activation, keeping them out of the repo and the store.
-const API_KEY_FILE = process.env.WINDY_API_KEY_FILE || "/run/agenix/windy-api-key";
 const ECOWITT_CREDENTIALS_FILE =
   process.env.ECOWITT_CREDENTIALS_FILE || "/run/agenix/ecowitt-credentials";
 // The station is near Lexington, Texas.
-const TIMEZONE = process.env.WINDY_STATION_TIMEZONE || "America/Chicago";
-const STATION_LAT = Number(process.env.WINDY_STATION_LAT || 30.3673);
-const STATION_LON = Number(process.env.WINDY_STATION_LON || -97.1273);
+const TIMEZONE = process.env.ECOWITT_STATION_TIMEZONE || "America/Chicago";
+const STATION_LAT = Number(process.env.ECOWITT_STATION_LAT || 30.3673);
+const STATION_LON = Number(process.env.ECOWITT_STATION_LON || -97.1273);
 
 // The window Open-Meteo answers for, seven days from local midnight today. DMS fills
 // the slots the source lists and never moves them, so they have to line up.
 const FORECAST_DAYS = 7;
 
-const ENDPOINT = `https://stations.windy.com/api/v2/opendata/station/${encodeURIComponent(STATION_ID)}/observation`;
 const ECOWITT_ENDPOINT =
   process.env.ECOWITT_API_BASE || "https://api.ecowitt.net/api/v3/device";
 const FETCH_TIMEOUT_MS = 10000;
 
-const KELVIN = 273.15;
-const MS_TO_KMH = 3.6;
-const PA_TO_HPA = 0.01;
-
 function fail(message) {
   process.stderr.write(`${message}\n`);
   process.exit(1);
-}
-
-function warn(message) {
-  process.stderr.write(`windy station: ${message}\n`);
-}
-
-function readApiKey() {
-  if (process.env.WINDY_API_KEY) return process.env.WINDY_API_KEY;
-  try {
-    return fs.readFileSync(API_KEY_FILE, "utf8").trim();
-  } catch (error) {
-    return null;
-  }
 }
 
 // application_key, api_key and mac (or imei) come from ecowitt.net;
@@ -190,40 +169,7 @@ function toKmh(value, unit) {
   if (/mph/i.test(unit || "")) return round1(value * 1.609344);
   if (/km\/h/i.test(unit || "")) return round1(value);
   if (/kn/i.test(unit || "")) return round1(value * 1.852);
-  return round1(value * MS_TO_KMH);
-}
-
-// Windy reports Kelvin, m/s and Pa; Open-Meteo wants °C, km/h and hPa.
-function readingsFrom(observations) {
-  const data = observations.data || {};
-  const timestamps = Array.isArray(data.ts) ? data.ts : [];
-  const readings = [];
-
-  for (let i = 0; i < timestamps.length; i++) {
-    if (!isNumber(timestamps[i])) continue;
-    const date = new Date(timestamps[i]);
-    if (Number.isNaN(date.getTime())) continue;
-
-    const kelvin = (value) => (isNumber(value) && value > 0 ? round1(value - KELVIN) : null);
-    const pressure = (value) => (isNumber(value) && value > 0 ? round1(value * PA_TO_HPA) : null);
-    const speed = (value) => (isNumber(value) ? round1(value * MS_TO_KMH) : null);
-    const number = (value) => (isNumber(value) ? value : null);
-
-    readings.push({
-      date,
-      temperature: kelvin(data.temp?.[i]),
-      dewPoint: kelvin(data.dew_point?.[i]),
-      humidity: number(data.rh?.[i]),
-      pressure: pressure(data.pressure?.[i]),
-      windSpeed: speed(data.wind?.[i]),
-      windDirection: number(data.wind_dir?.[i]),
-      uv: number(data.uv?.[i]),
-      solar: number(data.solar_radiation?.[i]),
-    });
-  }
-
-  readings.sort((a, b) => a.date - b.date);
-  return readings;
+  return round1(value * 1.943844); // m/s
 }
 
 // Ecowitt real-time leaves are { time, unit, value } for the latest reading.
@@ -301,35 +247,6 @@ function forecastFrom({ latitude, longitude, current }) {
   };
 }
 
-async function windyForecast() {
-  const apiKey = readApiKey();
-  if (!apiKey) {
-    fail(`windy station: cannot read API key from ${API_KEY_FILE}`);
-  }
-
-  const url = `${ENDPOINT}?key=${encodeURIComponent(apiKey)}`;
-  const response = await fetch(url, {
-    headers: {
-      Accept: "application/json",
-      "User-Agent": "dux-shell-windy-station/1.0 (+https://stations.windy.com)",
-    },
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-  });
-  if (!response.ok) fail(`windy station: HTTP ${response.status}`);
-
-  const observations = await response.json();
-  const readings = readingsFrom(observations);
-  // No output with exit 0 is "no forecast": DMS falls back to the next provider.
-  if (!readings.length) return null;
-
-  const header = observations.header || {};
-  return forecastFrom({
-    latitude: header.lat,
-    longitude: header.lon,
-    current: readings[readings.length - 1],
-  });
-}
-
 async function ecowittRequest(credentials, endpoint, params) {
   const url = new URL(`${ECOWITT_ENDPOINT}/${endpoint}`);
   url.searchParams.set("application_key", credentials.applicationKey);
@@ -341,7 +258,7 @@ async function ecowittRequest(credentials, endpoint, params) {
   const response = await fetch(url, {
     headers: {
       Accept: "application/json",
-      "User-Agent": "dux-shell-windy-station/1.0 (+https://ecowitt.net)",
+      "User-Agent": "dux-shell-ecowitt-station/2.0 (+https://ecowitt.net)",
     },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
@@ -368,27 +285,13 @@ async function ecowittForecast(credentials) {
 async function main() {
   await readStdin();
 
-  let credentials = null;
-  try {
-    credentials = readEcowittCredentials();
-  } catch (error) {
-    warn(error.message);
+  const credentials = readEcowittCredentials();
+  if (!credentials) {
+    throw new Error(`cannot read credentials from ${ECOWITT_CREDENTIALS_FILE}`);
   }
 
-  if (credentials) {
-    try {
-      const forecast = await ecowittForecast(credentials);
-      if (forecast) {
-        process.stdout.write(JSON.stringify(forecast));
-        return;
-      }
-    } catch (error) {
-      warn(`Ecowitt unavailable (${error.message}); falling back to the Windy station feed`);
-    }
-  }
-
-  const forecast = await windyForecast();
-  if (forecast) process.stdout.write(JSON.stringify(forecast));
+  const forecast = await ecowittForecast(credentials);
+  process.stdout.write(JSON.stringify(forecast));
 }
 
-main().catch((error) => fail(`windy station: ${error.message}`));
+main().catch((error) => fail(`ecowitt station: ${error.message}`));

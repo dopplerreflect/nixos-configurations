@@ -20,7 +20,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dots.url = "github:gvolpe/dots";
-    # Decrypts the Windy API key at activation into /run/agenix.
+    # Decrypts the Ecowitt station credentials at activation into /run/agenix.
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";

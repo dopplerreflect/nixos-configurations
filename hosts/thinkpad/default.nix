@@ -33,18 +33,12 @@
 
   # Decrypted at activation from the encrypted files in secrets/, which are
   # encrypted to this host's SSH host key and the user's age key. The plugin reads
-  # them at request time, so the keys never reach the nix store. Ecowitt is the
-  # preferred source; the Windy key is only the fallback.
+  # them at request time, so the keys never reach the nix store.
   age = {
     identityPaths = [
       "/etc/ssh/ssh_host_ed25519_key"
       "/home/doppler/.config/sops/age/keys.txt"
     ];
-    secrets.windy-api-key = {
-      file = ../../secrets/windy-api-key.age;
-      owner = "doppler";
-      mode = "0400";
-    };
     secrets.ecowitt-credentials = {
       file = ../../secrets/ecowitt-credentials.age;
       owner = "doppler";
@@ -183,7 +177,7 @@
         enable = true;
         restartIfChanged = true;
       };
-      plugins.WindyStation.src = ../../home/dms/plugins/WindyStation;
+      plugins.EcowittStation.src = ../../home/dms/plugins/EcowittStation;
     };
     # dsearch = {
     #   enable = true;

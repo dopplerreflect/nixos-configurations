@@ -77,10 +77,10 @@ path, does not match.
 
 ```sh
 nix shell nixpkgs#age -c age -d \
-  -i /home/doppler/.config/sops/age/keys.txt secrets/windy-api-key.age
+  -i /home/doppler/.config/sops/age/keys.txt secrets/ecowitt-credentials.age
 ```
 
-`agenix -d secrets/windy-api-key.age -i /home/doppler/.config/sops/age/keys.txt`
+`agenix -d secrets/ecowitt-credentials.age -i /home/doppler/.config/sops/age/keys.txt`
 also works, but agenix 0.18.0 stops with `agenix needs a rules file` when it
 cannot find one, so it only works while you are in the repo root. Use
 `AGENIX_RULES=/path/to/agenix-rules.nix` to point at a rules file elsewhere.
@@ -102,6 +102,6 @@ a recipient:
 agenix -r -i /home/doppler/.config/sops/age/keys.txt
 ```
 
-The WindyStation plugin's own README
-(`../home/dms/plugins/WindyStation/README.md`) shows the format of the two
-secrets in use.
+The EcowittStation plugin's own README
+(`../home/dms/plugins/EcowittStation/README.md`) shows the format of the secret
+in use.

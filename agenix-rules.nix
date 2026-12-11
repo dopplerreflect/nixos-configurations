@@ -11,6 +11,5 @@ let
   user = "age1d7cxya9wxd042c2waxlmu7cwg7yjacwkmjpgte0a47lkcmn0yszsjz3anx";
 in
 {
-  "secrets/windy-api-key.age".publicKeys = [ host user ];
   "secrets/ecowitt-credentials.age".publicKeys = [ host user ];
 }
