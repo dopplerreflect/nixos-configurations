@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  lib,
   ...
 }:
 
@@ -9,14 +8,14 @@ let
   # The GitHub repository is private. Fetch it over ssh: the ssh key gives
   # access without a username or token, and https would make git ask for one.
   # Update `rev` after pushing changes to the app.
-  src = builtins.fetchGit {
+  src = fetchGit {
     url = "git+ssh://git@github.com/dopplerreflect/wallpaper-manager.git";
     rev = "ddf73fb8b3d45ea678836cafd84a8dc8218fc55c";
   };
 
   wallpaper-manager = pkgs.stdenv.mkDerivation {
     pname = "wallpaper-manager";
-    version = "0.0.1";
+    version = src.shortRev;
 
     inherit src;
 
