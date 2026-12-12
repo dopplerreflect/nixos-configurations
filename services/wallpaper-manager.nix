@@ -10,7 +10,7 @@ let
   # Update `rev` after pushing changes to the app.
   src = fetchGit {
     url = "git+ssh://git@github.com/dopplerreflect/wallpaper-manager.git";
-    rev = "ddf73fb8b3d45ea678836cafd84a8dc8218fc55c";
+    rev = "5efe78f82882501f9491c8d9f585e8a9b9e25512";
   };
 
   wallpaper-manager = pkgs.stdenv.mkDerivation {
@@ -63,6 +63,7 @@ in
         "HOST=127.0.0.1"
         "PORT=7391"
         "NODE_ENV=production"
+        "WALLPAPER_MANAGER_VERSION=${src.shortRev}"
         # The app runs `dms ipc call wallpaper set`, which is installed in the
         # system profile and needs the desktop session's bus.
         "PATH=/run/current-system/sw/bin:${pkgs.nodejs_22}/bin"
