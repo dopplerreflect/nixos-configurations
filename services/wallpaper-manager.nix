@@ -10,7 +10,7 @@ let
   # Update `rev` after pushing changes to the app.
   src = fetchGit {
     url = "git+ssh://git@github.com/dopplerreflect/wallpaper-manager.git";
-    rev = "5efe78f82882501f9491c8d9f585e8a9b9e25512";
+    rev = "37213121acc597392a3480b9c431f2f92a0d7e82";
   };
 
   wallpaper-manager = pkgs.stdenv.mkDerivation {
@@ -49,7 +49,6 @@ in
     description = "Wallpaper Manager";
     wantedBy = [ "multi-user.target" ];
     after = [ "network.target" ];
-    path = [ pkgs.nodejs pkgs.imagemagick ];
 
     serviceConfig = {
       Type = "simple";
@@ -65,8 +64,10 @@ in
         "NODE_ENV=production"
         "WALLPAPER_MANAGER_VERSION=${src.shortRev}"
         # The app runs `dms ipc call wallpaper set`, which is installed in the
-        # system profile and needs the desktop session's bus.
-        "PATH=/run/current-system/sw/bin:${pkgs.nodejs_22}/bin"
+        # system profile and needs the desktop session's bus. It also needs
+        # `magick` to make thumbnails. This PATH is the only one: an
+        # Environment PATH replaces a `path =` setting. Do not add both.
+        "PATH=/run/current-system/sw/bin:${pkgs.nodejs_22}/bin:${pkgs.imagemagick}/bin"
         "XDG_RUNTIME_DIR=${runtimeDir}"
         "DBUS_SESSION_BUS_ADDRESS=unix:path=${runtimeDir}/bus"
       ];
