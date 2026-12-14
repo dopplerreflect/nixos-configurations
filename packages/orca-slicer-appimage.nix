@@ -2,14 +2,14 @@
 
 let
   pname = "orca-slicer-appimage";
-  version = "2.5.3";
+  version = "2.5.4";
 
   src = pkgs.fetchurl {
     url =
       "https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v${version}/"
       + "OrcaSlicer_Linux_AppImage_Ubuntu2404_V${version}.AppImage";
 
-    hash = "sha256-nyZ76w1iZNAybIiGFtKlqBRhrLhH3hxEpaMXizBJuJo=";
+    hash = "sha256-rqhsVzkEDOwGSp45tg7TrC6qnolV0vWnKi3AIcuR9ZQ=";
   };
 
   appimageContents = pkgs.appimageTools.extract { inherit pname version src; };
