@@ -99,38 +99,38 @@
           specialArgs = { inherit inputs; };
           modules = [ ./hosts/mom/configuration.nix ];
         };
-        pi = nixpkgs.lib.nixosSystem {
-          specialArgs = { inherit inputs nixos-hardware; };
-          modules = [
-            { nixpkgs.hostPlatform = "aarch64-linux"; }
-            nixos-hardware.nixosModules.raspberry-pi-4
-            ./hosts/common.nix
-            ./hosts/pi
-            home-manager.nixosModules.home-manager
-            {
-              home-manager = {
-                useGlobalPkgs = true;
-                useUserPackages = true;
-                users.doppler = import ./hosts/pi/home.nix;
-              };
-            }
-          ];
-        };
-        iso = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          modules = [
-            "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
-            ({ pkgs, ... }: {
-              console.keyMap = "dvorak";
-              environment.systemPackages = with pkgs; [
-                borgbackup
-                git
-                helix
-                disko
-              ];
-            })
-          ];
-        };
+        # pi = nixpkgs.lib.nixosSystem {
+        #   specialArgs = { inherit inputs nixos-hardware; };
+        #   modules = [
+        #     { nixpkgs.hostPlatform = "aarch64-linux"; }
+        #     nixos-hardware.nixosModules.raspberry-pi-4
+        #     ./hosts/common.nix
+        #     ./hosts/pi
+        #     home-manager.nixosModules.home-manager
+        #     {
+        #       home-manager = {
+        #         useGlobalPkgs = true;
+        #         useUserPackages = true;
+        #         users.doppler = import ./hosts/pi/home.nix;
+        #       };
+        #     }
+        #   ];
+        # };
+        # iso = nixpkgs.lib.nixosSystem {
+        #   system = "x86_64-linux";
+        #   modules = [
+        #     "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
+        #     ({ pkgs, ... }: {
+        #       console.keyMap = "dvorak";
+        #       environment.systemPackages = with pkgs; [
+        #         borgbackup
+        #         git
+        #         helix
+        #         disko
+        #       ];
+        #     })
+        #   ];
+        # };
       };
     };
 }
