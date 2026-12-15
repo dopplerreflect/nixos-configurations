@@ -39,6 +39,9 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    mdview = {
+      url = "git+file:///home/doppler/Code/mdview";
+    };
   };
 
   outputs =

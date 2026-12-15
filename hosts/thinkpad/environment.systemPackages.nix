@@ -33,6 +33,7 @@
     imv
     inkscape
     librsvg
+    inputs.mdview.packages.${pkgs.stdenv.hostPlatform.system}.default
     mpv
     nautilus
     nixd
