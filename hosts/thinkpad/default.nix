@@ -247,6 +247,7 @@
   };
 
   fonts.packages = with pkgs; [
+    inputs.astigmo.packages.${pkgs.stdenv.hostPlatform.system}.default
     dejavu_fonts
     font-awesome
     nerd-fonts.fira-code

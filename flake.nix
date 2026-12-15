@@ -42,6 +42,9 @@
     mdview = {
       url = "git+file:///home/doppler/Code/mdview";
     };
+    astigmo = {
+      url = "github:dopplerreflect/astigmo";
+    };
   };
 
   outputs =
