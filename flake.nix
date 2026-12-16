@@ -40,7 +40,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mdview = {
-      url = "git+file:///home/doppler/Code/mdview";
+      url = "git+file:///home/doppler/Code/mdview?ref=release";
     };
     astigmo = {
       url = "github:dopplerreflect/astigmo";
