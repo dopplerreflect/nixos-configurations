@@ -133,14 +133,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797262560,
-        "narHash": "sha256-Q6lOinG/UDw1S4F8xOd0HDy52msUgM9SyDcdUrAuYqg=",
-        "rev": "84a416474163b840f782346840cd1901bd945343",
-        "revCount": 6101,
+        "lastModified": 1797469194,
+        "narHash": "sha256-vkzZOx1Hh6YlsCWEaZrGRvLycDlesZ9tfBkb8eL+0j8=",
+        "ref": "HEAD",
+        "rev": "5f46104102a4217c42873f0f04205141b22ca80a",
+        "revCount": 6102,
         "type": "git",
         "url": "file:///home/doppler/Code/dux-shell"
       },
       "original": {
+        "rev": "5f46104102a4217c42873f0f04205141b22ca80a",
         "type": "git",
         "url": "file:///home/doppler/Code/dux-shell"
       }
@@ -249,11 +251,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797417168,
-        "narHash": "sha256-9rLlMG/7QfJX3/jfY4Pcw+LwRQSejqrda++hTE7+9to=",
+        "lastModified": 1797466257,
+        "narHash": "sha256-cd/GUxQE+ODsSgVeCuo190BjxawKL6IcI2RjtasENCw=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "95787d2e992a3d33f8908542d1dc873c72012e02",
+        "rev": "b6fdccb5472fc051618892c53d1b91872a4ef796",
         "type": "github"
       },
       "original": {
