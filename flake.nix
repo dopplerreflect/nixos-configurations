@@ -20,6 +20,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     dots.url = "github:gvolpe/dots";
+    # dux-search
+    dsearch = {
+      url = "github:duxlabs-dev/dux-search";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Decrypts the Ecowitt station credentials at activation into /run/agenix.
     agenix = {
       url = "github:ryantm/agenix";
@@ -88,6 +93,7 @@
                   useGlobalPkgs = true;
                   useUserPackages = true;
                   extraSpecialArgs = {
+                    inherit inputs;
                     # pkgs-unstable = nixpkgs-unstable.legacyPackages.${system};
                   };
                   users.doppler = {

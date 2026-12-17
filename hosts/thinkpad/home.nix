@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ pkgs, config, inputs, ... }:
 {
   home = {
     username = "doppler";
@@ -12,10 +12,27 @@
     stateVersion = "26.05";
   };
 
+  imports = [
+    inputs.dsearch.homeModules.default
+    # ../../programs/hyprland
+    ../../programs/freebuff-desktop-update.nix
+    ../../programs/fzf.nix
+    ../../programs/ghostty.nix
+    ../../programs/helix.nix
+    ../../programs/jujutsu.nix
+    ../../programs/kitty
+    ../../programs/nh.nix
+    ../../programs/tmux.nix
+    ../../programs/zsh.nix
+  ];
+
   programs = {
     direnv = {
       enable = true;
       nix-direnv.enable = true;
+    };
+    dsearch = {
+      enable = true;
     };
     firefox = {
       enable = true;
@@ -46,19 +63,6 @@
       ];
     };
   };
-
-  imports = [
-    # ../../programs/hyprland
-    ../../programs/freebuff-desktop-update.nix
-    ../../programs/fzf.nix
-    ../../programs/ghostty.nix
-    ../../programs/helix.nix
-    ../../programs/jujutsu.nix
-    ../../programs/kitty
-    ../../programs/nh.nix
-    ../../programs/tmux.nix
-    ../../programs/zsh.nix
-  ];
 
   dotfiles = {
     mutable = true;
