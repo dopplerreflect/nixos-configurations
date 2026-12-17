@@ -289,11 +289,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1797368898,
-        "narHash": "sha256-4rsL/qBSV6xqAFEYnz9hDAEmFwi3h3DFlp8YUxg5K2Y=",
+        "lastModified": 1797545118,
+        "narHash": "sha256-0ZgLuYYUwwXswnGFyKsKL528aJAAJ3FREMUzmV2zpAs=",
         "ref": "release",
-        "rev": "b3ee22fb958d294ca3f992e5f1ef2560ccff2689",
-        "revCount": 15,
+        "rev": "23de7cd9cbd592fc21c2c3c53d2d483e2ae4f61d",
+        "revCount": 22,
         "type": "git",
         "url": "file:///home/doppler/Code/mdview"
       },
