@@ -16,7 +16,6 @@
   environment.systemPackages = with pkgs; [
     inputs.agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     android-tools
-    apostrophe
     authenticator
     bambu-studio
     bitwarden-desktop
@@ -44,7 +43,6 @@
     orca-slicer
     ripgrep
     scrcpy
-    stellarium
     unzip
     virt-manager
     virt-viewer
