@@ -13,4 +13,11 @@ input {
         natural-scroll
         dwt
     }
+    keyboard {
+        xkb {
+            layout "us"
+            variant "dvorak"
+            options "caps:ctrl_modifier"
+        }
+    }
 }

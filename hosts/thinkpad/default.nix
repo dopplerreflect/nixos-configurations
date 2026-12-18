@@ -1,4 +1,4 @@
-{ pkgs, pkgs-unstable, inputs, config, lib, ... }:
+{ pkgs, inputs, ... }:
 {
   boot = {
     loader = {
@@ -60,15 +60,6 @@
       plugins = [ pkgs.cockpit-machines ];
     };
     devmon.enable = true;
-    displayManager = {
-      dux-greeter = {
-        enable = true;
-        compositor = {
-          name = "niri";
-          };
-        configHome = "/home/doppler";
-      };
-    };
     flatpak.enable = true;
     fprintd.enable = true;
     fwupd.enable = true;
@@ -82,15 +73,6 @@
     };
     gnome.gnome-keyring.enable = true;
     gvfs.enable = true;
-    # home-assistant = {
-    #   enable = true;
-    #   extraComponents = [
-    #     "analytics"
-    #     "default_config"
-    #     "ecowitt"
-    #     "isal"
-    #   ];
-    # };
     pipewire = {
       enable = true;
       alsa.enable = true;
@@ -137,6 +119,7 @@
     };
   };
   imports = [
+    ../../modules/desktop
     inputs.agenix.nixosModules.default
     inputs.dms.nixosModules.dank-material-shell
     ./environment.systemPackages.nix
@@ -146,7 +129,8 @@
     ../../services/wallpaper-manager.nix
     ../../packages/3mf-thumbnailer.nix
   ];
-
+  desktop.compositor = "hyprland";
+  
   security = {
     pam.services = {
       greetd.enableGnomeKeyring = true;
@@ -204,15 +188,6 @@
       };
       plugins.EcowittStation.src = ../../home/dms/plugins/EcowittStation;
     };
-    # dsearch = {
-    #   enable = true;
-    # };
-    # hyprland = {
-    #   package = pkgs-unstable.hyprland;
-    #   enable = true;
-    #   withUWSM = true;
-    # };
-    niri.enable = true;
     xwayland.enable = true;
   };
 

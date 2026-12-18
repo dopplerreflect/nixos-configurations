@@ -1,0 +1,12 @@
+-- DMS user keybind overrides (edit via Control Center or dms; do not remove this header)
+
+hl.unbind("SUPER + SHIFT + B")
+hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("dms ipc call bar toggle index 0"), { description = "Bar: Toggle (Primary)" })
+hl.unbind("SUPER + S")
+hl.bind("SUPER + S", hl.dsp.workspace.toggle_special("magic"), { description = "Toggle Special Workspace" })
+hl.unbind("SUPER + SHIFT + S")
+hl.bind("SUPER + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), { description = "Move to Workspace special:magic" })
+hl.unbind("SUPER + B")
+hl.bind("SUPER + B", hl.dsp.exec_cmd("firefox"))
+hl.unbind("SUPER + F")
+hl.bind("SUPER + F", hl.dsp.exec_cmd("nautilus"))

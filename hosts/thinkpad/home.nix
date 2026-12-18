@@ -78,6 +78,10 @@
       source = config.dotfiles.make ../../home/niri;
       recursive = true;
     };
+    hypr = {
+      source = config.dotfiles.make ../../home/hypr;
+      recursive = true;
+    };
   };
 
   gtk = {

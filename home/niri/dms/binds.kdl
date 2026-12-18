@@ -70,7 +70,7 @@ binds {
     Mod+C { center-column; }
     Mod+Ctrl+C { center-visible-columns; }
     Mod+Ctrl+End { move-column-to-last; }
-    Mod+Ctrl+F { expand-column-to-available-width; }
+    Mod+Ctrl+F { maximize-column; }
     Mod+Ctrl+H { focus-monitor-left; }
     Mod+Ctrl+Home { move-column-to-first; }
     Mod+Ctrl+J { focus-monitor-down; }
@@ -86,7 +86,6 @@ binds {
     Mod+Down { focus-monitor-down; }
     Mod+End { focus-column-last; }
     Mod+Equal { set-column-width "+10%"; }
-    Mod+F { maximize-column; }
     Mod+H { focus-column-left; }
     Mod+Home { focus-column-first; }
     Mod+J { focus-window-down; }
@@ -130,6 +129,7 @@ binds {
     Mod+Shift+P { power-off-monitors; }
     Mod+Shift+E { quit; }
     Mod+B hotkey-overlay-title="Open Firefox" { spawn "firefox"; }
+    Mod+F hotkey-overlay-title="Files" { spawn "nautilus"; }
     Mod+T hotkey-overlay-title="Open Terminal" { spawn "ghostty"; }
     Mod+Escape allow-inhibiting=false { toggle-keyboard-shortcuts-inhibit; }
     Mod+O repeat=false { toggle-overview; }
