@@ -14,10 +14,7 @@
 
   imports = [
     inputs.dsearch.homeModules.default
-    # ../../programs/hyprland
     ../../programs/freebuff-desktop-update.nix
-    ../../programs/fzf.nix
-    ../../programs/ghostty.nix
     ../../programs/helix.nix
     ../../programs/jujutsu.nix
     ../../programs/kitty
@@ -56,6 +53,8 @@
         };
       };
     };
+    fzf.enable = true;
+    ghostty.enable = true;
     google-chrome = {
       enable = true;
       commandLineArgs = [
